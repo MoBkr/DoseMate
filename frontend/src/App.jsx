@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar"
 import ChatWindow from "./components/ChatWindow"
 import InputBar from "./components/InputBar"
 import { sendMessage, createConversation, getMessages, deleteConversation } from "./api"
+import { useIsMobile } from "./useMediaQuery"
 
 const WELCOME_MESSAGE = {
   role: "bot",
@@ -16,6 +17,7 @@ export default function App() {
   const conversationIdRef = useRef(null)
   const sidebarRef = useRef(null)
   const isFirstMessageRef = useRef(true)
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     initConversation()
@@ -112,7 +114,7 @@ export default function App() {
         onNewConversation={handleNewConversation}
         onDeleteConversation={handleDeleteConversation}
       />
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "#fff", overflow: "hidden" }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", background: "#fff", overflow: "hidden", paddingTop: isMobile ? 52 : 0 }}>
         <ChatWindow messages={messages} loading={loading} />
         <InputBar onSend={handleSend} loading={loading} />
       </div>

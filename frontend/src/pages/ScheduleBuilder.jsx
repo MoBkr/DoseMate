@@ -62,7 +62,7 @@ export default function ScheduleBuilder() {
       <h1 style={h1}>{t("schedule_title")}</h1>
       <p style={{ color: T.muted, marginTop: 4, fontSize: 14, maxWidth: 560, lineHeight: 1.55 }}>{t("schedule_intro")}</p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 22, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16, marginTop: 22, alignItems: "start" }}>
         {/* left: add + my meds */}
         <div style={{ ...card, padding: 20 }}>
           <div style={sectionTitle}>{t("add_medicine")}</div>

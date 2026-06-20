@@ -63,8 +63,8 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* two columns: badges + quick actions */}
-      <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 16, marginTop: 16 }}>
+      {/* two columns: badges + quick actions (stack on small screens) */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginTop: 16 }}>
         {/* badges preview */}
         <div style={{ ...card, padding: 20 }}>
           <div style={blockHead}>

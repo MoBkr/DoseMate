@@ -71,7 +71,8 @@ export const input = {
 }
 
 export const pageWrap = (max = 940) => ({
-  padding: "34px 36px", maxWidth: max, margin: "0 auto", width: "100%", boxSizing: "border-box",
+  padding: "clamp(18px, 4vw, 34px) clamp(14px, 4vw, 36px)",
+  maxWidth: max, margin: "0 auto", width: "100%", boxSizing: "border-box",
 })
 
 // Reusable progress bar

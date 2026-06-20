@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import { useAuth } from "../auth/AuthContext"
 import { useI18n } from "../i18n/I18nContext"
+import { useIsMobile } from "../useMediaQuery"
 import { T, input as inputStyle } from "../theme"
 
 export default function Login() {
@@ -43,10 +44,12 @@ const FEATURES = [
 ]
 
 export function AuthShell({ children, t, lang, setLang }) {
+  const isMobile = useIsMobile()
   return (
     <div style={styles.page}>
-      <div style={styles.shell} className="dm-fade-in">
-        {/* brand panel */}
+      <div style={{ ...styles.shell, maxWidth: isMobile ? 420 : 760 }} className="dm-fade-in">
+        {/* brand panel — hidden on phones to save space */}
+        {!isMobile && (
         <div style={styles.brandPanel}>
           <div>
             <div style={styles.brandRow}>
@@ -62,6 +65,7 @@ export function AuthShell({ children, t, lang, setLang }) {
           </div>
           <div style={{ fontSize: 11.5, color: "rgba(255,255,255,.7)" }}>Take your meds, live your life.</div>
         </div>
+        )}
 
         {/* form panel */}
         <div style={styles.formPanel}>
