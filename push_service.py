@@ -4,6 +4,8 @@ Dead subscriptions (HTTP 404/410) are removed from the DB automatically.
 """
 
 import json
+import os
+import base64
 
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,27 @@ from database import PushSubscription
 
 def _vapid_claims():
     return {"sub": config.VAPID_CLAIM_EMAIL}
+
+
+def _vapid_private_key():
+    """Resolve the VAPID private key from any of the supported formats:
+    a file path, a raw PEM string, an escaped PEM (\\n), or base64-encoded PEM
+    (handy for single-line secret stores like Hugging Face)."""
+    val = config.VAPID_PRIVATE_KEY
+    if not val:
+        return None
+    if os.path.isfile(val):
+        with open(val, "r") as f:
+            return f.read()
+    if "BEGIN" in val:
+        return val.replace("\\n", "\n")
+    try:
+        decoded = base64.b64decode(val).decode("utf-8")
+        if "BEGIN" in decoded:
+            return decoded
+    except Exception:
+        pass
+    return val
 
 
 def send_push_to_user(db: Session, user_id: int, payload: dict) -> int:
@@ -45,7 +68,7 @@ def send_push_to_user(db: Session, user_id: int, payload: dict) -> int:
             webpush(
                 subscription_info=subscription_info,
                 data=json.dumps(payload),
-                vapid_private_key=config.VAPID_PRIVATE_KEY,
+                vapid_private_key=_vapid_private_key(),
                 vapid_claims=_vapid_claims(),
             )
             sent += 1
