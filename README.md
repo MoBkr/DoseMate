@@ -1,339 +1,230 @@
----
-title: DoseMate
-emoji: 💊
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 <div align="center">
 
-# 🩺 PharmaChat
+# 💊 DoseMate — Your Medication Mate
 
-**A multimodal AI medical assistant that answers medicine questions — from text or images.**
+**An AI-powered medication companion: ask about your medicines, build a drug‑interaction‑aware schedule, get reminders, and stay consistent — in one friendly, bilingual app.**
 
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
-[![LangGraph](https://img.shields.io/badge/LangGraph-MultiAgent-FF6B35?style=flat)](https://langchain-ai.github.io/langgraph)
-[![ChromaDB](https://img.shields.io/badge/ChromaDB-VectorDB-E85D4A?style=flat)](https://trychroma.com)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat&logo=postgresql&logoColor=white)](https://postgresql.org)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-FF6B35)](https://langchain-ai.github.io/langgraph)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20DB-E85D4A)](https://trychroma.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-*Type a question. Upload a photo. Get a medical answer instantly.*
+**🔗 Live demo:** https://MoBkr-dosemate.hf.space
 
 </div>
 
 ---
 
-## What Is This?
+## Overview
 
-PharmaChat is a conversational medical assistant that lets you ask natural language questions about medicines — or simply **photograph a medicine box** and ask about it. The system identifies the medicine from the image, retrieves relevant information from a structured knowledge base, and delivers a clear, concise answer.
+Roughly half of patients don't take their long‑term medications as prescribed — they forget
+doses, misunderstand instructions, or unknowingly combine drugs that interact dangerously.
+**DoseMate** turns that confusion into clarity:
 
-Built around a **4-agent LangGraph pipeline**, the system routes each request through specialized agents depending on whether the input is text or an image. All conversations are persisted in **PostgreSQL** and served through a **FastAPI** backend to a clean **React** chat interface.
+- 💬 **Ask anything** about a medicine (by text or by photo) and get grounded, plain‑language answers.
+- 📅 **Build a safe daily schedule** that respects meal timing and automatically spaces out
+  dangerous **drug–drug interactions (DDI)**.
+- 🔔 **Get reminders** (background Web Push + in‑app alarm) and confirm Taken / Snooze / Skip.
+- ⭐ **Stay motivated** with points, streaks, badges, and an app‑wide leaderboard.
 
----
-
-## How It Works
-
-```
-Text Input  → Rewrite Agent  ─┐
-                               ├→ Retriever Agent → Response Agent → Answer
-Image Input → Vision Agent  ──┘
-```
-
-1. **Vision Agent** *(image path only)* — uses Gemini to identify the medicine name from a photo of its packaging
-2. **Rewrite Agent** *(text path only)* — rewrites the user's query to be more specific and retrieval-friendly, using conversation history to resolve references like "it" or "that medicine"
-3. **Retriever Agent** — searches ChromaDB for the most relevant chunks from the medicine knowledge base
-4. **Response Agent** — reads the retrieved content and generates a concise, conversational answer
+It's a full‑stack, multi‑user, **responsive** web app with **English/Arabic (RTL)** support,
+deployed behind a single public HTTPS link.
 
 ---
 
-## Features
+## Key Features
 
-### 🤖 Multimodal Multi-Agent Pipeline
-- **LangGraph workflow** — 4 specialized agents connected in a conditional stateful graph
-- **Vision input** — photograph a medicine box or strip; Gemini identifies the medicine automatically
-- **Query rewriting** — resolves follow-up references and improves retrieval accuracy before searching
-- **Stateful context** — full conversation history passed to each agent for multi-turn awareness
-
-### 🔍 Retrieval Pipeline
-- **ChromaDB vector store** — medicine knowledge stored as dense vectors for semantic search
-- **HuggingFace embeddings** — `all-MiniLM-L6-v2` converts text to vectors locally, no API cost
-- **Structured JSON knowledge base** — medicines stored with name, uses, dosage, side effects, and interactions
-- **Configurable top-k** — retrieves top 3 chunks per query for focused, concise answers
-
-### 💾 Persistent Conversation History
-- **PostgreSQL database** — every message (text and image path) saved automatically
-- **Auto-generated titles** — conversation titles generated by the LLM from the first message
-- **Optimistic UI updates** — title appears instantly from the first few words, replaced by the AI title after response
-- **Full history sidebar** — all past conversations listed, click any to restore it completely
-- **Image persistence** — uploaded images saved to disk and served as static files; displayed inline in restored chats
-
-### ⚡ FastAPI Backend
-- **RESTful API** — clean endpoints for conversations, messages, and chat
-- **SQLAlchemy ORM** — typed database models with cascade deletes
-- **Static file serving** — uploaded images served directly from the backend
-- **CORS configured** — ready for local development with the React frontend
-
-### 🎨 React Frontend
-- **Clean chat UI** — user bubbles on the right, assistant on the left
-- **Image preview before sending** — attached image shown in the input bar
-- **Inline image rendering** — images displayed inside chat bubbles
-- **Right-click to delete** — context menu on any conversation in the sidebar
-- **Typing indicator** — animated dots while the assistant is generating a response
+| | Feature |
+|---|---|
+| 🤖 | **Multimodal medical chatbot** — text *or* a photo of a medicine box; answers grounded in a verified knowledge base (RAG) |
+| 📅 | **DDI‑aware schedule builder** — clinical logic for meal timing, doses/day, and interaction‑gap spacing |
+| ✅ | **Today's doses** — Taken / Snooze / Skip, with an in‑app alarm and points animation |
+| 🔔 | **Real Web Push reminders** — Service Worker + VAPID; arrive even when the tab is closed |
+| 🏅 | **Gamification** — points, streaks, 9 progress‑tracked badges, leaderboard (week/month/all) |
+| 📚 | **Medicines library** — browse every drug with full details (uses, dosing, side effects, interactions, warnings) |
+| 📊 | **Weekly adherence chart** on the dashboard |
+| 🌍 | **Bilingual (EN/AR + RTL)**, fully responsive, with an in‑app guide |
+| 👤 | **Accounts** — JWT auth; per‑user conversations, schedule, doses, and progress |
 
 ---
 
-## System Architecture
+## 🧠 Model & System Architecture
+
+DoseMate's intelligence is a **4‑agent LangGraph pipeline** with conditional routing, backed by
+**Retrieval‑Augmented Generation (RAG)** and a **deterministic scheduling engine**.
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                   User (Browser)                    │
-└─────────────────────┬───────────────────────────────┘
-                      │
-             ┌────────▼────────┐
-             │    React UI     │
-             │  Vite + Axios   │
-             │  Chat bubbles   │
-             │  Sidebar history│
-             └────────┬────────┘
-                      │  HTTP (REST)
-             ┌────────▼────────┐
-             │   FastAPI       │
-             │   app.py        │
-             │   /chat         │
-             │   /conversations│
-             └────────┬────────┘
-                      │
-          ┌───────────┼───────────┐
-          │                       │
- ┌────────▼────────┐   ┌─────────▼────────┐
- │   PostgreSQL    │   │  LangGraph Graph  │
- │   database.py   │   │  workflow.py      │
- │   Conversations │   └─────────┬─────────┘
- │   Messages      │             │
- └─────────────────┘   ┌────────┴──────────────────────┐
-                        │                               │
-               ┌────────▼────────┐           ┌─────────▼────────┐
-               │  Vision Agent   │           │  Rewrite Agent   │
-               │  Gemini Flash   │           │  Groq / Llama    │
-               └────────┬────────┘           └─────────┬────────┘
-                        │                               │
-                        └──────────────┬────────────────┘
-                                       │
-                              ┌────────▼────────┐
-                              │ Retriever Agent │
-                              │   ChromaDB      │
-                              │   HuggingFace   │
-                              └────────┬────────┘
-                                       │
-                              ┌────────▼────────┐
-                              │ Response Agent  │
-                              │  Groq / Llama   │
-                              └─────────────────┘
+                        ┌─────────────────────────────────────────────┐
+   User input  ───────▶ │   text question        │     medicine photo  │
+                        └──────────┬─────────────────────────┬─────────┘
+                                   │ (text)                  │ (image)
+                        ┌──────────▼──────────┐   ┌───────────▼───────────┐
+                        │   Rewrite Agent      │   │     Vision Agent      │
+                        │   Groq · Llama 3.1   │   │  Google Gemini 2.5    │
+                        │   resolve refs /     │   │  identify medicine    │
+                        │   translate query    │   │  name from photo      │
+                        └──────────┬───────────┘   └───────────┬───────────┘
+                                   └────────────┬──────────────┘
+                                   ┌────────────▼─────────────┐
+                                   │     Retriever Agent       │
+                                   │  ChromaDB + MiniLM (RAG)  │  ◀─ medicines knowledge base
+                                   │  top‑k semantic search    │     (embedded, 164 chunks)
+                                   └────────────┬─────────────┘
+                                   ┌────────────▼─────────────┐
+                                   │     Response Agent        │
+                                   │  Groq · Llama 3.1         │  ─▶ grounded, plain‑language
+                                   │  grounded + same language │     answer (EN/AR)
+                                   └───────────────────────────┘
+
+  Scheduling engine:  selected meds
+       └─▶ (A) LLM extracts doses/day + meal timing per drug
+       └─▶ (B) deterministic solver assigns clock times + enforces DDI gaps
+       └─▶ visual daily timeline  +  interaction warnings
 ```
+
+### How the pipeline reasons
+1. **Routing** — a conditional entry edge sends images to the **Vision Agent** and text to the **Rewrite Agent**.
+2. **Vision Agent (Gemini 2.5 Flash Lite)** — identifies the medicine name from a photo of the packaging.
+3. **Rewrite Agent (Llama 3.1 via Groq)** — rewrites/translates the query and resolves references
+   ("it", "its side effects") using conversation history.
+4. **Retriever Agent (ChromaDB + `all-MiniLM-L6-v2`)** — runs semantic vector search over the medicine
+   knowledge base and returns the top‑k most relevant chunks.
+5. **Response Agent (Llama 3.1 via Groq)** — generates a concise, friendly answer **grounded only in the
+   retrieved content**, in the user's language, and refuses to diagnose or change prescriptions.
+
+### DDI‑aware scheduling (hybrid AI + rules)
+- **Pass A (LLM extraction):** per drug, extract doses/day, meal timing, and spacing hint
+  (with a regex fallback).
+- **Pass B (deterministic engine):** place clock times against meal anchors, then run a
+  constraint‑relaxation pass that **separates interacting drugs by their recommended gap**.
+  High‑severity interactions with no known safe gap are **flagged, never guessed**.
 
 ---
 
-## Project Structure
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Languages** | Python, JavaScript (JSX), HTML, CSS, SQL |
+| **Backend** | FastAPI, Uvicorn, SQLAlchemy, Pydantic, APScheduler |
+| **AI orchestration** | LangGraph, LangChain |
+| **LLM** | Groq — Llama 3.1 8B Instant |
+| **Vision** | Google Gemini 2.5 Flash Lite |
+| **Embeddings** | HuggingFace `all-MiniLM-L6-v2` (local) |
+| **Vector DB** | ChromaDB |
+| **Database** | PostgreSQL / SQLite (via `DATABASE_URL`) |
+| **Auth** | JWT (python-jose), bcrypt |
+| **Reminders** | Web Push (pywebpush + VAPID), Service Workers |
+| **Frontend** | React 19, Vite, React Router, Axios, Lucide |
+| **Deployment** | Docker, Hugging Face Spaces |
+
+---
+
+## 📁 Project Structure
 
 ```
 .
-├── app.py              # FastAPI backend — all API endpoints
-├── agents.py           # Vision, rewrite, retriever, and response agents
-├── workflow.py         # LangGraph pipeline (conditional 4-node graph)
-├── state.py            # Shared TypedDict state
-├── prompt.py           # System prompts and prompt builders
-├── database.py         # SQLAlchemy models and PostgreSQL connection
-├── main.py             # Entry point
-├── medicines.json      # Structured medicine knowledge base
-├── notebook.ipynb      # Knowledge base ingestion notebook
-│
-├── frontend/           # React + Vite frontend
-│   ├── src/
-│   │   ├── App.jsx         # Root component — conversation state
-│   │   ├── api.js          # Axios API client
-│   │   └── components/
-│   │       ├── Sidebar.jsx     # Conversation list + new chat
-│   │       ├── ChatWindow.jsx  # Message bubbles + loading indicator
-│   │       └── InputBar.jsx    # Text input + image attachment
-│   └── ...
-│
-│
-├── .env.example        # API key template
-├── requirements.txt    # Python dependencies
-└── README.md
+├── main.py                 # FastAPI app: chat pipeline + REST routers + static frontend
+├── workflow.py             # LangGraph 4-agent graph
+├── agents.py               # Vision / Rewrite / Retriever / Response agents
+├── prompt.py               # System prompts
+├── state.py                # Shared graph state
+├── database.py             # SQLAlchemy models + engine (DATABASE_URL)
+├── medication_data.py      # medicines.json loader + DDI detection
+├── schedule_service.py     # DDI-aware scheduling algorithm
+├── dose_service.py         # daily dose materialization
+├── scheduler.py            # APScheduler reminder/missed-dose jobs
+├── push_service.py         # Web Push (VAPID)
+├── gamification_service.py # points, streaks, badges
+├── auth.py                 # JWT + password hashing
+├── routers/                # auth, medications, schedule, notifications, gamification, settings, v2
+├── medicines.json          # structured medicine knowledge base (18 drugs)
+├── build_chroma.py         # one-time vector store builder
+├── requirements.txt
+├── Dockerfile              # single-image build (frontend + backend)
+└── frontend/               # React + Vite SPA
+    └── src/
+        ├── pages/          # Dashboard, ScheduleBuilder, Today, MedsLibrary, Leaderboard, Profile, Login, Signup
+        ├── components/     # Sidebar, DoseReminder, Celebration, HelpGuide, Layout, ...
+        ├── auth/ · i18n/   # AuthContext, I18nContext (EN/AR)
+        └── api.js · theme.jsx · push.js
 ```
 
 ---
 
-## Quickstart
+## 🚀 Getting Started
 
 ### Prerequisites
+- Python 3.11+, Node.js 18+
+- A [Groq API key](https://console.groq.com) (free) and a [Google Gemini API key](https://aistudio.google.com) (free)
+- PostgreSQL (or use SQLite locally)
 
-- Python 3.10+
-- Node.js 18+
-- PostgreSQL running locally
-- A [Groq API key](https://console.groq.com) (free)
-- A [Google Gemini API key](https://aistudio.google.com) (free)
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/your-username/pharmchat.git
-cd pharmchat
-```
-
-### 2. Install Python dependencies
-
+### 1. Backend
 ```bash
 pip install -r requirements.txt
+
+# create .env (see Environment Variables below)
+python build_chroma.py          # build the vector store (one-time)
+uvicorn main:app --reload        # http://localhost:8000
 ```
 
-### 3. Set up environment variables
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env`:
-
-```env
-GROQ_API_KEY="your_groq_key_here"
-GOOGLE_API_KEY="your_gemini_key_here"
-```
-
-### 4. Set up PostgreSQL
-
-Create a database and update the connection URL in `database.py`:
-
-```python
-Database_URL = "postgresql://postgres:yourpassword@localhost:5432/medicine_assistant"
-```
-
-Then create the tables by running the backend once — SQLAlchemy will auto-create them on startup.
-
-### 5. Ingest the knowledge base
-
-Open `notebook.ipynb` and run all cells. This loads `medicines.json`, splits it into chunks, embeds them with HuggingFace, and stores them in ChromaDB.
-
-> **Re-run this whenever you update `medicines.json`.**  
-> Delete `chroma_db/` first to avoid duplicate entries.
-
-### 6. Start the backend
-
-```bash
-uvicorn app:app --reload
-```
-
-Backend runs at [http://localhost:8000](http://localhost:8000).
-
-### 7. Start the frontend
-
+### 2. Frontend
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev                      # http://localhost:5173
 ```
 
-Frontend runs at [http://localhost:5173](http://localhost:5173).
-
----
-
-## API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Health check |
-| `POST` | `/conversation` | Create a new conversation |
-| `GET` | `/conversations` | List all conversations |
-| `DELETE` | `/conversations/{id}` | Delete a conversation and its images |
-| `GET` | `/conversations/{id}/messages` | Load all messages for a conversation |
-| `POST` | `/chat` | Send a message (text and/or image) |
-
-### Chat request body
-
-```json
-{
-  "query": "What are the side effects of this medicine?",
-  "image_base64": "<base64-encoded image or null>",
-  "conversation_id": 3
-}
+### Environment Variables (`.env`)
+```env
+GROQ_API_KEY=your_groq_key
+GOOGLE_API_KEY=your_gemini_key
+DATABASE_URL=postgresql://user:password@host:5432/dosemate   # or sqlite:///./dosemate.db
+JWT_SECRET=a_long_random_string
+# Optional (Web Push):
+VAPID_PUBLIC_KEY=...
+VAPID_PRIVATE_KEY=...
+VAPID_CLAIM_EMAIL=mailto:admin@example.com
 ```
 
 ---
 
-## Database Schema
+## 🔌 API (selected)
 
-```sql
-CREATE TABLE conversations (
-    id         SERIAL PRIMARY KEY,
-    user_id    INTEGER,
-    title      VARCHAR(100),
-    created_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE TABLE messages (
-    id              SERIAL PRIMARY KEY,
-    conversation_id INTEGER REFERENCES conversations(id) ON DELETE CASCADE,
-    role            VARCHAR(10),       -- 'user' or 'bot'
-    text            TEXT,
-    image_path      VARCHAR(255),      -- URL to served image file
-    created_at      TIMESTAMP DEFAULT NOW()
-);
-```
-
----
-
-## Tech Stack
-
-| Layer | Technology | Why |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| Agent Orchestration | LangGraph | Stateful multi-agent graph with conditional routing |
-| LLM | Groq (Llama 3.1 8B) | Fast inference, generous free tier |
-| Vision | Google Gemini 2.5 Flash Lite | Multimodal — identifies medicines from images |
-| Embeddings | HuggingFace `all-MiniLM-L6-v2` | Free, runs locally, strong semantic quality |
-| Vector DB | ChromaDB | Lightweight, local, zero infrastructure |
-| Backend | FastAPI + SQLAlchemy | Async-ready, typed, auto-docs at `/docs` |
-| Database | PostgreSQL | Reliable relational storage with cascade deletes |
-| Frontend | React + Vite | Fast, component-based chat UI |
-| HTTP Client | Axios | Clean promise-based API calls |
-| Observability | LangSmith | Traces every LangGraph run end-to-end |
-| Config | python-dotenv | Simple `.env` file management |
+| `POST` | `/auth/signup` · `/auth/login` | Account + JWT |
+| `POST` | `/chat` | Multimodal chat (text/image) |
+| `GET` | `/medications/catalog` · `/medications/info/{name}` | Drug catalog & details |
+| `POST` | `/schedule/generate` | Generate DDI-aware schedule |
+| `GET` | `/schedule/today` · `/schedule/export.ics` | Today's doses · calendar export |
+| `POST` | `/notifications/dose/{id}/respond` | Taken / Snooze / Skip |
+| `GET` | `/gamification/me` · `/leaderboard` · `/history` | Points, badges, leaderboard |
+
+Interactive API docs available at `/docs` when the backend is running.
 
 ---
 
-## Design Decisions
+## 🛡 Responsible AI
 
-**Why conditional routing at the graph entry point?**  
-Text and image queries need completely different first steps. A conditional edge from `START` lets LangGraph branch cleanly — image inputs go straight to the vision agent, text inputs go to query rewriting — without any `if` statements inside the agents themselves.
-
-**Why Gemini for vision instead of the main LLM?**  
-Groq's Llama models don't support image input. Gemini Flash Lite handles vision cheaply and accurately, so the vision agent uses Gemini just for identification, then hands off a text query to the rest of the pipeline.
-
-**Why store image paths instead of base64 in the database?**  
-Base64-encoded images are 33% larger than the raw file and bloat the database quickly. Saving images to disk and storing only the URL keeps the database lean and makes images re-loadable in restored conversations.
-
-**Why query rewriting before retrieval?**  
-User questions are often short and vague — "what are its side effects?" doesn't retrieve anything useful. The rewrite agent uses conversation history to resolve pronouns and expand the query into a full, specific sentence before it hits ChromaDB.
-
-**Why optimistic title updates in the frontend?**  
-LLM title generation adds a noticeable delay before the sidebar updates. Showing the first 5 words of the user's message instantly makes the UI feel responsive, and the real AI-generated title replaces it silently after the response arrives.
+- **Grounded answers:** the assistant responds **only** from a verified knowledge base and says so
+  when information is missing — reducing hallucination.
+- **Stays in scope:** it **never diagnoses** and **never** tells a user to start/stop/change a prescription.
+- **Safe‑by‑default scheduling:** high‑severity interactions with no known safe gap are **flagged for a
+  pharmacist**, not guessed.
+- **Human‑in‑the‑loop:** final clinical judgment stays with a licensed professional.
+- **Disclaimer:** *DoseMate is a helpful assistant, not a substitute for your pharmacist or doctor.*
 
 ---
 
-## Environment Variables
+## 📄 License
 
-| Variable | Required | Description |
-|---|---|---|
-| `GROQ_API_KEY` | ✅ | Groq API key for LLM inference |
-| `GOOGLE_API_KEY` | ✅ | Google Gemini API key for vision |
-| `LANGSMITH_API_KEY` | Optional | LangSmith tracing |
+Released under the **MIT License** — see [LICENSE](LICENSE).
 
----
+<div align="center">
 
-## License
+*DoseMate — take your meds, live your life. 💚*
 
-MIT
+</div>
